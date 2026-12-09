@@ -1,6 +1,8 @@
 import json
+from base64 import b64encode
 from html import escape
 from math import isfinite
+from pathlib import Path
 from threading import Thread
 
 import folium
@@ -12,7 +14,100 @@ from supabase import create_client
 from service import configuration, now, process_run, rows, upload_video
 
 st.set_page_config(page_title="Monitoreo por cuadrantes", layout="wide")
-st.title("Monitoreo por cuadrantes")
+
+
+def show_header(*, login=False):
+    """Presentación de la portada y del panel autenticado."""
+    title = "Sistema inteligente de vigilancia por cuadrantes" if login else "Monitoreo por cuadrantes"
+    detail = "Provincia de Huamanga · Ayacucho" if login else ""
+    background = "linear-gradient(115deg, #0b223b, #15556b)"
+
+    if login:
+        image_path = Path(__file__).with_name("vigia_fondo_ia.png")
+        try:
+            image = b64encode(image_path.read_bytes()).decode("ascii")
+        except OSError:
+            image = None
+        if image:
+            background = (
+                "linear-gradient(90deg, rgba(7, 27, 45, .91), rgba(7, 27, 45, .52)), "
+                f'url("data:image/png;base64,{image}")'
+            )
+
+    heading_class = "vigia-heading vigia-heading--login" if login else "vigia-heading"
+    subtitle = f"<p>{detail}</p>" if detail else ""
+    login_styles = """
+        [data-testid="stForm"] {
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 1.25rem;
+            border-radius: 16px;
+        }
+        [data-testid="stFormSubmitButton"] button {
+            width: 100%;
+            background-color: #116076;
+            color: white;
+            border-color: #116076;
+        }
+        [data-testid="stFormSubmitButton"] button:hover {
+            background-color: #0b475a;
+            color: white;
+            border-color: #0b475a;
+        }
+    """ if login else """
+        [data-testid="stSidebar"] {
+            border-right: 1px solid rgba(44, 118, 139, .25);
+        }
+        [data-testid="stSidebar"] [data-testid="stRadio"] {
+            padding-top: .75rem;
+            border-top: 1px solid rgba(44, 118, 139, .25);
+        }
+        [data-testid="stMetric"] {
+            border: 1px solid rgba(44, 118, 139, .3);
+            border-radius: 12px;
+            padding: .85rem 1rem;
+        }
+    """
+
+    st.markdown(
+        f"""
+        <style>
+            .vigia-heading {{
+                background: {background};
+                background-size: cover;
+                background-position: center;
+                border-radius: 16px;
+                padding: clamp(1.25rem, 4vw, 2.5rem);
+                margin-bottom: 1rem;
+            }}
+            .vigia-heading--login {{
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                min-height: clamp(15rem, 42vw, 25rem);
+                max-width: 980px;
+                margin-inline: auto;
+            }}
+            .vigia-heading h1 {{
+                max-width: 18ch;
+                margin: 0;
+                padding: 0;
+                color: #ffffff;
+                font-size: clamp(1.8rem, 5vw, 3.25rem);
+                line-height: 1.12;
+            }}
+            .vigia-heading p {{
+                margin: .7rem 0 0;
+                color: #d6f1f8;
+                font-size: 1rem;
+            }}
+            {login_styles}
+        </style>
+        <header class="{heading_class}"><h1>{title}</h1>{subtitle}</header>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def secret(key):
@@ -379,9 +474,11 @@ except Exception:
 
 user = current_user(db)
 if not user:
+    show_header(login=True)
     sign_in(db)
     st.stop()
 
+show_header()
 st.sidebar.write(f"{user['nombre']} · {user['rol']}")
 if st.sidebar.button("Cerrar sesión"):
     st.session_state.clear()

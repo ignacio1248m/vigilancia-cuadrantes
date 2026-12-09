@@ -378,7 +378,7 @@ def start_pilot(db, user):
 
 
 def monitor(db, user):
-    st.caption("Fuentes simuladas mediante videos pregrabados")
+    st.caption("Fuentes a través de videos pregrabados")
     runs = rows(db, "ejecuciones")
     active = any(run["estado"] == "En proceso" for run in runs)
     if user["rol"] == "Administrador":

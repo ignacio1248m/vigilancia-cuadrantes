@@ -1,6 +1,8 @@
 import json
+from base64 import b64encode
 from html import escape
 from math import isfinite
+from pathlib import Path
 from threading import Thread
 
 import folium
@@ -12,7 +14,123 @@ from supabase import create_client
 from service import configuration, now, process_run, rows, upload_video
 
 st.set_page_config(page_title="Monitoreo por cuadrantes", layout="wide")
-st.title("Monitoreo por cuadrantes")
+
+
+def show_header(title, *, login=False):
+    """Aplica los estilos de la vista actual y muestra su encabezado."""
+    if login:
+        image_path = Path(__file__).with_name("vigia_fondo_ia.png")
+        background = "linear-gradient(135deg, #0b2037, #164858)"
+        try:
+            image = b64encode(image_path.read_bytes()).decode("ascii")
+        except OSError:
+            image = ""
+        if image:
+            background = (
+                "linear-gradient(135deg, rgba(8, 23, 39, .76), rgba(8, 23, 39, .45)), "
+                f'url("data:image/png;base64,{image}")'
+            )
+
+        st.markdown(
+            f"""
+            <style>
+                [data-testid="stAppViewContainer"] {{
+                    background: {background} center / cover no-repeat fixed;
+                }}
+                [data-testid="stHeader"] {{
+                    background: #0b2037;
+                    color: #fff;
+                }}
+                .vigia-login {{
+                    max-width: 780px;
+                    margin: clamp(1rem, 7vh, 5rem) auto 1.5rem;
+                    text-align: center;
+                }}
+                .vigia-login h1 {{
+                    color: white;
+                    font-size: clamp(2rem, 5vw, 3.5rem);
+                    line-height: 1.12;
+                    margin: 0;
+                    padding: 0;
+                    text-shadow: 0 2px 10px #081727;
+                }}
+                .vigia-login p {{
+                    color: #e0f2fe;
+                    font-size: 1.05rem;
+                    margin: .75rem 0 0;
+                }}
+                [data-testid="stForm"] {{
+                    background: var(--background-color, #fff);
+                    box-sizing: border-box;
+                    max-width: 440px;
+                    margin-inline: auto;
+                    padding: clamp(1rem, 4vw, 1.75rem);
+                    border: 1px solid #6d8da1;
+                    border-radius: 16px;
+                    box-shadow: 0 18px 45px rgba(8, 23, 39, .28);
+                }}
+                [data-testid="stFormSubmitButton"] button {{
+                    width: 100%;
+                    background: #116074;
+                    border-color: #116074;
+                    color: #fff;
+                }}
+                [data-testid="stFormSubmitButton"] button:hover {{
+                    background: #0b4657;
+                    border-color: #0b4657;
+                    color: #fff;
+                }}
+            </style>
+            <header class="vigia-login">
+                <h1>{escape(title)}</h1>
+                <p>Provincia de Huamanga · Ayacucho</p>
+            </header>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    st.markdown(
+        f"""
+        <style>
+            [data-testid="stAppViewContainer"],
+            [data-testid="stHeader"] {{
+                background-color: #edf3f8;
+                background-color: color-mix(
+                    in srgb, var(--background-color, #fff) 92%, #397697
+                );
+            }}
+            [data-testid="stSidebar"] {{
+                border-right: 1px solid rgba(51, 100, 123, .27);
+            }}
+            [data-testid="stSidebar"] [data-testid="stRadio"] {{
+                padding-top: .85rem;
+                border-top: 1px solid rgba(51, 100, 123, .27);
+            }}
+            .vigia-panel {{
+                margin-bottom: 1rem;
+                padding: clamp(1rem, 3vw, 1.75rem);
+                border-radius: 14px;
+                background: linear-gradient(115deg, #122d46, #176072);
+            }}
+            .vigia-panel h1 {{
+                color: #fff;
+                font-size: clamp(1.6rem, 4vw, 2.5rem);
+                line-height: 1.15;
+                margin: 0;
+                padding: 0;
+            }}
+            [data-testid="stMetric"] {{
+                padding: .85rem 1rem;
+                border: 1px solid rgba(51, 100, 123, .27);
+                border-radius: 12px;
+                background-color: var(--background-color, #fff);
+            }}
+        </style>
+        <header class="vigia-panel"><h1>{escape(title)}</h1></header>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def secret(key):
@@ -379,6 +497,7 @@ except Exception:
 
 user = current_user(db)
 if not user:
+    show_header("Sistema inteligente de vigilancia por cuadrantes", login=True)
     sign_in(db)
     st.stop()
 
@@ -390,6 +509,7 @@ pages = ["Monitoreo", "Mapa de cuadrantes", "Alertas", "Historial"]
 if user["rol"] == "Administrador":
     pages.append("Administración")
 page = st.sidebar.radio("Sección", pages)
+show_header(page)
 if page == "Monitoreo":
     monitor(db, user)
 elif page == "Mapa de cuadrantes":

@@ -127,7 +127,12 @@ def show_header(title, *, login=False):
                 background-color: var(--background-color, #fff);
             }}
         </style>
-        <header class="vigia-panel"><h1>{escape(title)}</h1></header>
+        <header class="vigia-panel">
+            <p style="color:#e4f3f8;margin:0 0 .5rem;font-size:1rem;line-height:1.4;">
+                <strong>VIGIA:</strong> Sistema inteligente de vigilancia por cuadrantes
+            </p>
+            <h1>{escape(title)}</h1>
+        </header>
         """,
         unsafe_allow_html=True,
     )

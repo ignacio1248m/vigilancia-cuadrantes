@@ -1,0 +1,8 @@
+streamlit>=1.45,<2
+streamlit-folium>=0.25,<1
+folium>=0.19,<1
+supabase>=2.15,<3
+opencv-python-headless>=4.10,<5
+ultralytics>=8.3,<9
+lap>=0.5.12,<1
+pandas>=2.2,<3

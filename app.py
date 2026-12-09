@@ -497,7 +497,7 @@ except Exception:
 
 user = current_user(db)
 if not user:
-    show_header("Sistema inteligente de vigilancia por cuadrantes", login=True)
+    show_header("VIGIA: Sistema inteligente de vigilancia por cuadrantes", login=True)
     sign_in(db)
     st.stop()
 
